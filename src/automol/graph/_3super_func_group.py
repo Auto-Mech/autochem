@@ -22,7 +22,7 @@ def gra_has_grp(gra, grp):
     return bool(grp in fc_grps_count.keys())
 
 def classify_species(gra):
-    """uses the SuperFunctionalGroup 
+    """uses the SuperFunctionalGroup
     to classify a species according to species classes"""
     # call SuperFunctionalGroup
     fc_grps = SuperFunctionalGroup()
@@ -88,16 +88,16 @@ SUBSTITUENTS_GRP_DCT = {
     #LINEAR SPECIES
     "C4.DT": "vinylacetylene",
     "C4.DD":"butadiene",
-    "C3.DD": "propadiene", 
+    "C3.DD": "propadiene",
     "C3.D": "propene",
-    "C3.T": "propyne", 
+    "C3.T": "propyne",
     "C2.T":"acetylene",
     "C2.D":"ethylene",
     "C2.S":"ethane",
     "OH": "alcohol",
     "CHO": "aldehyde",
     "CH3": "methyl",
-    "C1.D":"aryl_vinyl_c", #this is the carbon bonded to an aromatic and an alkene *A1-C=C*
+    "C1.D":"aryl_vinyl_c",
     # "C2.T":"alkyne",
     # "C2.D":"alkene",
     # "C2H": "alkyne",
@@ -113,9 +113,9 @@ STANDALONE_GRP_DCT = {
     #LINEAR MOLECULAR SPECIES
     "C4.DT-M": "vinylacetylene",
     "C4.DD-M":"butadiene",
-    "C3.DD-M": "propadiene", 
+    "C3.DD-M": "propadiene",
     "C3.D-M": "propene",
-    "C3.T-M": "propyne", 
+    "C3.T-M": "propyne",
     "C2.T-M":"acetylene",
     "C2.D-M":"ethylene",
     "C2.S-M":"ethane",
@@ -146,7 +146,7 @@ COMPOSITE_GRP_LIST = [
     "A1,C2.T-M",
     #"A1,C2H3-M", #replaced by A1,C2.D-M
     "A1,C2.D-M",
-    "A1,C2.S-M", 
+    "A1,C2.S-M",
     "A1,C3.DD-M",
     "A1,C3.T-M",
     "A1,C3.D-M",
@@ -249,7 +249,7 @@ class SuperFunctionalGroup:
         covered_grps = list(itertools.chain(*[
                             grp for grp in self.sup_grps.values() if len(grp) > 0]))
 
-        # add standalones not already covered by a base or composite group (for linear species)
+        # add standalones not covered by a base or cmp group(linear species)
         stalone_fct_dct = {}
         for key, fct in STANDALONE_GRP_DCT.items():
             stalone_fct_dct[key] = self.grp_fct_dct[fct]
@@ -264,7 +264,7 @@ class SuperFunctionalGroup:
             if fct_eff and not self.sup_grps.get(key):
                 self.sup_grps[key] = fct_eff
 
-        
+
     def count_grps(self):
         """count the assigned sup groups
         """

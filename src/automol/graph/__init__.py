@@ -758,7 +758,7 @@ __all__ = [
     "alkane_sites",
     "alkene_sites",
     "alkyne_sites",
-    "propyne_sites",
+    "propyne_groups",
     "allene_sites",
     "alcohol_groups",
     "alkoxy_OC_groups",

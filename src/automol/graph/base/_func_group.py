@@ -48,7 +48,7 @@ class FunctionalGroup:
     ALKENE = "alkene"
     ALKYNE = "alkyne"
     ALLENE = "allene"
-    
+
     ALKOXY = "alkoxy"
     ALKOXY_OC = "alkoxy_oc"
     ALCOHOL = "alcohol"
@@ -110,7 +110,7 @@ class FunctionalGroup:
     VINYL = "vinyl"
     ETHANE = "ethane"
     ETHYL="ethyl"
-    
+
 
 def functional_group_count_dct(gra):
     """Return a dictionary that contains a count of the number
@@ -142,10 +142,10 @@ def functional_group_dct(gra):
     c6_rings = ring_by_size_and_hyb(gra, hyb=2, ring_size=6, accept_notspX=2)
     # Build a dictionary by calling all the functional group functions
     # Certain smaller groups are removed when they are a part of larger groups
-    aromatic_grps = aromatic_groups(gra)  
+    aromatic_grps = aromatic_groups(gra)
     benzene_grps = benzene_groups(gra)
     phenyl_grps = phenyl_groups(gra)
-    
+
     phenylhydroperoxy_grps = phenylhydroperoxy_groups(gra)
     phenylperoxy_grps=phenylperoxy_groups(gra)
     c5h5o_grps = c5h5o_groups(gra)
@@ -159,7 +159,7 @@ def functional_group_dct(gra):
     cpdyl_grps = cyclopentadienyl_groups(gra)
     cpdone_grps = cyclopentadienone_groups(gra)
     cptyl_grps = cyclopentenyl_groups(gra)
-    furan_grps = furan_groups(gra) 
+    furan_grps = furan_groups(gra)
     #Identifying radical chains
     butenynyl_grps = butenynyl_groups(gra)
     isobutenynyl_grps = isobutenynyl_groups(gra)
@@ -171,17 +171,17 @@ def functional_group_dct(gra):
     # allyl_grps = allyl_chain_groups(gra,
         # filterlst=isobutenynyl_grps
         # +isobutadienyl_grps)
-    ethynyl_grps = ethynyl_groups(gra, 
+    ethynyl_grps = ethynyl_groups(gra,
         filterlst=butenynyl_grps
         +isobutenynyl_grps)
-    vinyl_grps = vinyl_groups(gra, 
+    vinyl_grps = vinyl_groups(gra,
         filterlst=allyl_grps
         +isobutadienyl_grps
         +propargyl_grps
         +isobutenynyl_grps
         +butadienyl_grps
         +butenynyl_grps)
-    ethyl_grps=ethyl_groups(gra, 
+    ethyl_grps=ethyl_groups(gra,
         filterlst=allyl_grps
         +propargyl_grps
         +isobutenynyl_grps
@@ -198,12 +198,12 @@ def functional_group_dct(gra):
         )
     propadiene_grps = propadiene_groups(gra,
         filterlst=propargyl_grps
-        +vinyl_grps)    
-    propyne_grps = propyne_groups(gra, 
+        +vinyl_grps)
+    propyne_grps = propyne_groups(gra,
         filterlst=ethynyl_grps
         +isobutenynyl_grps
         +vinylacetylene_grps)
-    propene_grps = propene_groups(gra, 
+    propene_grps = propene_groups(gra,
         filterlst=isobutenynyl_grps
         +butenynyl_grps
         +butadienyl_grps
@@ -239,7 +239,7 @@ def functional_group_dct(gra):
         +propene_grps
         +butadiene_grps
         +vinylacetylene_grps)
-    
+
     allene_grps = allene_sites(gra, filterlst=allyl_grps)
     alkane_grps = alkane_sites(
         gra,
@@ -284,9 +284,14 @@ def functional_group_dct(gra):
     thiol_grps = thiol_groups(gra)
     methyl_grps = methyl_groups(gra,filterlst=ethyl_grps)
     amine_grps = amine_groups(gra)
-    benzyl_grps = benzyl_groups(gra, filterlst = benzene_grps + phenyl_grps+ acenaphthenyl_grps)
+    benzyl_grps = benzyl_groups(gra,
+        filterlst = benzene_grps
+        + phenyl_grps
+        + acenaphthenyl_grps)
     phenoxy_grps = phenoxy_groups(gra)
-    aryl_vinyl_c_grps = aryl_vinyl_c_sites(gra,filterlst=acenaphthylene_grps+acenaphthenyl_grps)
+    aryl_vinyl_c_grps = aryl_vinyl_c_sites(gra,
+        filterlst=acenaphthylene_grps
+        +acenaphthenyl_grps)
     benzyne_grps = benzyne_groups(gra)
     benzyloxy_grps = benzyloxy_groups(gra)
     benzylperoxy_grps = benzylperoxy_groups(gra)
@@ -488,7 +493,7 @@ def aryl_vinyl_c_sites(gra, filterlst=()):
     # single_bonds = alkane_sites(gra)
     # triple_bonds = alkyne_sites(gra)
     # # check adjacent groups among those tested
-    # return adjacent_grps(gra, single_bonds, triple_bonds) 
+    # return adjacent_grps(gra, single_bonds, triple_bonds)
 
 # Finders for long substituents chains, using a common function _chain_groups
 
@@ -669,7 +674,7 @@ def _radical_chain_groups(
             used |= set(site)
 
     return grps
-    
+
 def ethyl_groups(gra, filterlst=(), anchor_grps=None, whole_species=False):
     """Ethyl radical: C-C•"""
     return _radical_chain_groups(
@@ -719,7 +724,7 @@ def isobutenynyl_groups(gra, filterlst=(), anchor_grps=None, whole_species=False
     """i-C4H3 radical: C#C-C•=C ⇄ butatrienyl C•=C=C=C"""
     return _radical_chain_groups(
         gra, (((3, 1, 2), 2), ((2, 2, 2), 0)), filterlst, anchor_grps, whole_species)
-# End of finders for linear radicals 
+# End of finders for linear radicals
 
 
 
@@ -1177,7 +1182,7 @@ def benzene_groups(gra):
             benz_grps = aro_grps
 
     return benz_grps
-    
+
 def benzyne_groups(gra, filterlst=()):
     """Determine the location of benzyne groups: six-membered carbon rings
     with one triple bond and two double bonds in alternation,
@@ -1223,7 +1228,7 @@ def benzyne_groups(gra, filterlst=()):
         found += (tuple(path),)
 
     return found
-    
+
 def styryl_groups(gra, filterlst=()):
     """Determine the location of BETA ! styryl groups (beta): an aromatic ring
     bonded to a carbon C1 that is double bonded to a radical carbon C2,
@@ -1254,8 +1259,8 @@ def styryl_groups(gra, filterlst=()):
                 sites.append((c1, c2))
 
     return tuple(sorted(sites))
-    
-    
+
+
 def benzyl_groups(gra, filterlst=()):
     """Determine location of benzyl groups as keys of heavy atoms
     Args:
@@ -1930,7 +1935,7 @@ def benzyloxy_groups(gra, filterlst=()):
             # C1: carbon outside the ring, bonded to the radical O
             if symb_dct[c1_idx] != "C" or c1_idx in arom_atms:
                 continue
-            # only CH2: C1 has exactly the ring C, the O and two H 
+            # only CH2: C1 has exactly the ring C, the O and two H
             if sorted(symb_dct[n] for n in neigh_dct[c1_idx]) != ["C", "H", "H", "O"]:
                 continue
             # ring carbons bonded to C1
@@ -1949,7 +1954,7 @@ def benzyloxy_groups(gra, filterlst=()):
                     break  # one ring per ring carbon
 
     return grps
-    
+
 def phenylperoxy_groups(gra, filterlst=()):
     """Determine the location of arylperoxy groups: an aromatic ring whose
     carbon is bonded to O-O•. Each site is the ring atoms, starting from
@@ -2016,7 +2021,8 @@ def benzylperoxy_groups(gra, filterlst=()):
                 if symb_dct[c1_idx] != "C" or c1_idx in arom_atms:
                     continue
                 # only CH2: C1 has exactly the ring C, O1 and two H
-                if sorted(symb_dct[n] for n in neigh_dct[c1_idx]) != ["C", "H", "H", "O"]:
+                neigh_symbs = sorted(symb_dct[n] for n in neigh_dct[c1_idx])
+                if neigh_symbs != ["C", "H", "H", "O"]:
                     continue
                 # ring carbons bonded to C1
                 for c_ar in sorted(neigh_dct[c1_idx]):
@@ -2033,7 +2039,7 @@ def benzylperoxy_groups(gra, filterlst=()):
                         break  # one ring per ring carbon
 
     return grps
-    
+
 def _atom_valences(gra):
     """Valence of each atom: sum of bond orders + implicit hydrogens."""
     atms, bnds = gra[0], gra[1]
@@ -2124,7 +2130,7 @@ def naphthyl_groups(gra, filterlst=(), isolated=False):
     return tuple(sorted(grps))
 
 
-   
+
 def aromatic_groups(gra):
     """Determine location of aromatic groups as keys of heavy atoms
     Args:
