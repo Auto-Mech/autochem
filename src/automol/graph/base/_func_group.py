@@ -48,8 +48,7 @@ class FunctionalGroup:
     ALKENE = "alkene"
     ALKYNE = "alkyne"
     ALLENE = "allene"
-    PROPYNE = "propyne"
-    ALLYL = "allyl"
+    
     ALKOXY = "alkoxy"
     ALKOXY_OC = "alkoxy_oc"
     ALCOHOL = "alcohol"
@@ -63,6 +62,7 @@ class FunctionalGroup:
     CARBOX_ACID = "carboxylic_acid"
     HALIDE = "halide"
     THIOL = "thiol"
+    BENZYNE="benzyne"
     # TO ADD
     AMINE = "amine"
     AMIDE = "amide"
@@ -76,12 +76,41 @@ class FunctionalGroup:
     FULV = "fulvene"
     CPDYL = "cyclopentadienyl"
     CPD = "cyclopentadiene"
+    ACENAPHTHYLENE = "acenaphthylene"
+    ACENAPHTHENE = "acenaphthene"
+    ACENAPHTHENYL = "acenaphthenyl"
+    ACENAPHTHYLENYL = "acenaphthylenyl"
     CPDONE = "cyclopentadienone"
     PHENOXY = "phenoxy"
     CPTYL = "cyclopentenyl"
     CPTOYL = "cyclopentadienonyl"
     FURAN = "furan"
-
+    ARYLVINYLC = "aryl_vinyl_c"
+    STYRYL = "styryl"
+    PHENYLPEROXY="phenylperoxy"
+    PHENYLHYDROPEROXY = "phenylhydroperoxy"
+    BENZYLOXY = "benzyloxy"
+    BENZYLPEROXY = "benzylperoxy"
+    NAPHTHALENE = "naphthalene"
+    NAPHTHYL = "naphthyl"
+    VINYLACETYLENE = "vinylacetylene"
+    ISOBUTENYNYL = "isobutenynyl"
+    BUTENYNYL = "butenynyl"
+    BUTADIENE= "butadiene"
+    BUTADIENYL = "butadienyl"
+    ISOBUTADIENYL = "isobutadienyl"
+    PROPYNE = "propyne"
+    PROPADIENE = "propadiene"
+    PROPARGYL = "propargyl"
+    ALLYL = "allyl"
+    PROPENE = "propene"
+    ACETYLENE = "acetylene"
+    ETHYNYL = "ethynyl"
+    ETHYLENE = "ethylene"
+    VINYL = "vinyl"
+    ETHANE = "ethane"
+    ETHYL="ethyl"
+    
 
 def functional_group_count_dct(gra):
     """Return a dictionary that contains a count of the number
@@ -105,25 +134,113 @@ def functional_group_dct(gra):
     :rtype: dict[str: tuple(int)]
     """
 
+
+
     # Convert to explicit kekule graph for the functions to work
     gra = kekule(explicit(gra))
     # rings to exclude
     c6_rings = ring_by_size_and_hyb(gra, hyb=2, ring_size=6, accept_notspX=2)
     # Build a dictionary by calling all the functional group functions
     # Certain smaller groups are removed when they are a part of larger groups
-    aromatic_grps = aromatic_groups(gra)
+    aromatic_grps = aromatic_groups(gra)  
     benzene_grps = benzene_groups(gra)
     phenyl_grps = phenyl_groups(gra)
+    
+    phenylhydroperoxy_grps = phenylhydroperoxy_groups(gra)
+    phenylperoxy_grps=phenylperoxy_groups(gra)
     c5h5o_grps = c5h5o_groups(gra)
     cpd_grps = cyclopentadiene_groups(gra, filterlst=c5h5o_grps)
     fulv_grps = fulvene_groups(gra)
+    acenaphthenyl_grps = acenaphthenyl_groups(gra)
+    acenaphthylenyl_grps = acenaphthylenyl_groups(gra)
+    acenaphthylene_grps = acenaphthylene_groups(gra,filterlst=acenaphthylenyl_grps)
+    acenaphthene_grps = acenaphthene_groups(gra)
+    styryl_grps=styryl_groups(gra,filterlst=acenaphthylenyl_grps)
     cpdyl_grps = cyclopentadienyl_groups(gra)
-    allyl_grps = allyl_groups_lowestspin(gra, filterlst=cpdyl_grps)
     cpdone_grps = cyclopentadienone_groups(gra)
     cptyl_grps = cyclopentenyl_groups(gra)
-    furan_grps = furan_groups(gra)
+    furan_grps = furan_groups(gra) 
+    #Identifying radical chains
+    butenynyl_grps = butenynyl_groups(gra)
+    isobutenynyl_grps = isobutenynyl_groups(gra)
+    butadienyl_grps = butadienyl_groups(gra)
+    isobutadienyl_grps = isobutadienyl_groups(gra)
+    propargyl_grps = propargyl_groups(gra,
+        filterlst=isobutenynyl_grps)
+    allyl_grps = allyl_groups_lowestspin(gra, filterlst=cpdyl_grps)
+    # allyl_grps = allyl_chain_groups(gra,
+        # filterlst=isobutenynyl_grps
+        # +isobutadienyl_grps)
+    ethynyl_grps = ethynyl_groups(gra, 
+        filterlst=butenynyl_grps
+        +isobutenynyl_grps)
+    vinyl_grps = vinyl_groups(gra, 
+        filterlst=allyl_grps
+        +isobutadienyl_grps
+        +propargyl_grps
+        +isobutenynyl_grps
+        +butadienyl_grps
+        +butenynyl_grps)
+    ethyl_grps=ethyl_groups(gra, 
+        filterlst=allyl_grps
+        +propargyl_grps
+        +isobutenynyl_grps
+        +isobutadienyl_grps)
+    #Identifying non radical chains
+    vinylacetylene_grps=vinylacetylene_groups(gra,
+        filterlst=butenynyl_grps
+        +allyl_grps
+        +isobutenynyl_grps)
+    butadiene_grps = butadiene_groups(gra,
+        filterlst=butadienyl_grps
+        +allyl_grps
+        +isobutadienyl_grps
+        )
+    propadiene_grps = propadiene_groups(gra,
+        filterlst=propargyl_grps
+        +vinyl_grps)    
+    propyne_grps = propyne_groups(gra, 
+        filterlst=ethynyl_grps
+        +isobutenynyl_grps
+        +vinylacetylene_grps)
+    propene_grps = propene_groups(gra, 
+        filterlst=isobutenynyl_grps
+        +butenynyl_grps
+        +butadienyl_grps
+        +ethynyl_grps
+        +allyl_grps
+        +vinylacetylene_grps
+        +butadiene_grps)
+    acetylene_grps = acetylene_groups(gra,
+        filterlst=isobutenynyl_grps
+        +butenynyl_grps
+        +propargyl_grps
+        +ethynyl_grps
+        +propyne_grps
+        +vinylacetylene_grps)
+    ethylene_grps = ethylene_groups(gra,
+        filterlst=isobutenynyl_grps
+        +isobutadienyl_grps
+        +butadienyl_grps
+        +butenynyl_grps
+        +allyl_grps
+        +propene_grps
+        +propadiene_grps
+        +butadiene_grps
+        +vinylacetylene_grps)
+    ethane_grps = ethane_groups(gra,
+        filterlst=isobutenynyl_grps
+        +butadienyl_grps
+        +isobutadienyl_grps
+        +butenynyl_grps
+        +allyl_grps
+        +propargyl_grps
+        +propyne_grps
+        +propene_grps
+        +butadiene_grps
+        +vinylacetylene_grps)
+    
     allene_grps = allene_sites(gra, filterlst=allyl_grps)
-    propyne_grps = propyne_sites(gra)
     alkane_grps = alkane_sites(
         gra,
         filterlst=fulv_grps
@@ -134,7 +251,7 @@ def functional_group_dct(gra):
         + cpdyl_grps
         + c6_rings
         + allyl_grps
-        + propyne_grps,
+        + acenaphthenyl_grps,
     )
     alkene_grps = alkene_sites(
         gra,
@@ -143,11 +260,13 @@ def functional_group_dct(gra):
         + c5h5o_grps
         + c6_rings
         + allyl_grps
-        + allene_grps,
+        + allene_grps
+        + styryl_grps
+        + acenaphthylenyl_grps,
     )
     alkyne_grps = alkyne_sites(gra, filterlst=allyl_grps + allene_grps)
     alkoxy_grps = alkoxy_groups(gra)
-    peroxy_grps = peroxy_groups(gra)
+    peroxy_grps = peroxy_groups(gra,filterlst=phenylperoxy_grps)
     hydroperoxy_grps = hydroperoxy_groups(gra)
     ether_grps = ether_groups(gra)
     cyc_ether_grps = cyclic_ether_groups(gra)
@@ -163,19 +282,39 @@ def functional_group_dct(gra):
     nitro_grps = nitro_groups(gra)
     halide_grps = halide_groups(gra)
     thiol_grps = thiol_groups(gra)
-    methyl_grps = methyl_groups(gra, filterlst=propyne_grps)
+    methyl_grps = methyl_groups(gra,filterlst=ethyl_grps)
     amine_grps = amine_groups(gra)
-    benzyl_grps = benzyl_groups(gra, filterlst = benzene_grps + phenyl_grps)
+    benzyl_grps = benzyl_groups(gra, filterlst = benzene_grps + phenyl_grps+ acenaphthenyl_grps)
     phenoxy_grps = phenoxy_groups(gra)
-
+    aryl_vinyl_c_grps = aryl_vinyl_c_sites(gra,filterlst=acenaphthylene_grps+acenaphthenyl_grps)
+    benzyne_grps = benzyne_groups(gra)
+    benzyloxy_grps = benzyloxy_groups(gra)
+    benzylperoxy_grps = benzylperoxy_groups(gra)
+    naphthalene_grps = naphthalene_groups(gra)
+    naphthyl_grps = naphthyl_groups(gra)
     # might have to filter it to remove ketone/oh if carbox acids are ther
-    return {
+    return  {
         FunctionalGroup.ALKANE: alkane_grps,
         FunctionalGroup.ALKENE: alkene_grps,
         FunctionalGroup.ALKYNE: alkyne_grps,
         FunctionalGroup.ALLENE: allene_grps,
-        FunctionalGroup.PROPYNE: propyne_grps,
+        FunctionalGroup.ETHYL: ethyl_grps,
+        FunctionalGroup.ETHYNYL: ethynyl_grps,
+        FunctionalGroup.VINYL: vinyl_grps,
         FunctionalGroup.ALLYL: allyl_grps,
+        FunctionalGroup.PROPARGYL:propargyl_grps,
+        FunctionalGroup.BUTADIENYL: butadienyl_grps,
+        FunctionalGroup.BUTENYNYL: butenynyl_grps,
+        FunctionalGroup.ISOBUTENYNYL: isobutenynyl_grps,
+        FunctionalGroup.ISOBUTADIENYL: isobutadienyl_grps,
+        FunctionalGroup.VINYLACETYLENE: vinylacetylene_grps,
+        FunctionalGroup.BUTADIENE: butadiene_grps,
+        FunctionalGroup.PROPADIENE: propadiene_grps,
+        FunctionalGroup.PROPYNE: propyne_grps,
+        FunctionalGroup.PROPENE: propene_grps,
+        FunctionalGroup.ACETYLENE: acetylene_grps,
+        FunctionalGroup.ETHYLENE: ethylene_grps,
+        FunctionalGroup.ETHANE: ethane_grps,
         FunctionalGroup.ALKOXY: alkoxy_grps,
         FunctionalGroup.ALKOXY_OC: alkoxy_oc_grps,
         FunctionalGroup.PEROXY: peroxy_grps,
@@ -200,12 +339,25 @@ def functional_group_dct(gra):
         FunctionalGroup.FULV: fulv_grps,
         FunctionalGroup.CPDYL: cpdyl_grps,
         FunctionalGroup.CPD: cpd_grps,
+        FunctionalGroup.ACENAPHTHYLENE: acenaphthylene_grps,
+        FunctionalGroup.ACENAPHTHENE: acenaphthene_grps,
+        FunctionalGroup.ACENAPHTHENYL: acenaphthenyl_grps,
+        FunctionalGroup.ACENAPHTHYLENYL: acenaphthylenyl_grps,
         FunctionalGroup.CPDONE: cpdone_grps,
         FunctionalGroup.PHENOXY: phenoxy_grps,
         FunctionalGroup.CPTYL: cptyl_grps,
         FunctionalGroup.CPTOYL: c5h5o_grps,
         FunctionalGroup.FURAN: furan_grps,
-    }
+        FunctionalGroup.ARYLVINYLC: aryl_vinyl_c_grps,
+        FunctionalGroup.BENZYNE: benzyne_grps,
+        FunctionalGroup.STYRYL: styryl_grps,
+        FunctionalGroup.PHENYLHYDROPEROXY: phenylhydroperoxy_grps,
+        FunctionalGroup.PHENYLPEROXY: phenylperoxy_grps,
+        FunctionalGroup.BENZYLOXY: benzyloxy_grps,
+        FunctionalGroup.BENZYLPEROXY: benzylperoxy_grps,
+        FunctionalGroup.NAPHTHALENE: naphthalene_grps,
+        FunctionalGroup.NAPHTHYL: naphthyl_grps,
+        }
 
 
 # # finders for overaching types
@@ -285,18 +437,290 @@ def allene_sites(gra, filterlst=()):
 
     return adjacent_grps(gra, double_bonds, double_bonds)
 
-
-def propyne_sites(gra):
-    """determine the location of propyne groups
+def aryl_vinyl_c_sites(gra, filterlst=()):
+    """Determine the location of alpha carbons: a carbon C1 bonded by a
+    single bond to an aromatic atom and by a double bond to another carbon,
+    i.e. *-A1-C1=C-*
 
     :param gra: molecular graph
     :type gra: molecular graph data structure
-    :rtype: tuple
+    :param filterlst: groups whose atoms must be excluded
+    :rtype: tuple[tuple[int]]  (one 1-tuple per C1)
     """
-    single_bonds = alkane_sites(gra)
-    triple_bonds = alkyne_sites(gra)
-    # check adjacent groups among those tested
-    return adjacent_grps(gra, single_bonds, triple_bonds)
+    atms, bnds = gra[0], gra[1]
+
+    # atoms belonging to the aromatic rings
+    arom_atms = set(itertools.chain(*aromatic_groups(gra)))
+    # atoms to exclude
+    excl_atms = set(itertools.chain(*filterlst))
+
+    # neighbours of each atom, with the bond order
+    nbrs = {idx: [] for idx in atms}
+    for bnd, (order, _) in bnds.items():
+        i, j = tuple(bnd)
+        nbrs[i].append((j, order))
+        nbrs[j].append((i, order))
+
+    sites = []
+    for idx, (symb, *_) in atms.items():
+        # C1 must be a carbon, outside the ring and not excluded
+        if symb != "C" or idx in arom_atms or idx in excl_atms:
+            continue
+        # single bond to an aromatic atom
+        bonded_to_ring = any(
+            nbr in arom_atms and order == 1 for nbr, order in nbrs[idx])
+        # double bond to another (non-aromatic) carbon
+        bonded_to_alkene = any(
+            order == 2 and atms[nbr][0] == "C" and nbr not in arom_atms
+            for nbr, order in nbrs[idx])
+        if bonded_to_ring and bonded_to_alkene:
+            sites.append((idx,))
+
+    return tuple(sorted(sites))
+
+# def propyne_sites(gra):
+    # """determine the location of propyne groups
+
+    # :param gra: molecular graph
+    # :type gra: molecular graph data structure
+    # :rtype: tuple
+    # """
+    # single_bonds = alkane_sites(gra)
+    # triple_bonds = alkyne_sites(gra)
+    # # check adjacent groups among those tested
+    # return adjacent_grps(gra, single_bonds, triple_bonds) 
+
+# Finders for long substituents chains, using a common function _chain_groups
+
+def _chain_groups(
+    gra, orders, filterlst=(), anchor_grps=None, whole_species=False
+):
+    """Find the acyclic, non-radical carbon chains whose consecutive bond
+    orders are `orders`.
+
+    :param gra: molecular graph (kekule, explicit)
+    :param orders: bond orders along the chain, e.g. (3, 1, 2) = C#C-C=C
+    :param filterlst: groups whose atoms must be excluded
+    :param anchor_grps: groups (tuple of tuples of atoms, e.g. the aromatic
+        rings) to which the chain must be bonded. If given, a site is
+        accepted only when one of its two end carbons is bonded to an atom
+        of these groups
+    :param whole_species: if True, a site is also accepted when it contains
+        all the heavy atoms of the species (the species is the chain)
+    :rtype: tuple[tuple[int]]  carbons in the order of the pattern
+    """
+    atms = gra[0]
+    neigh_dct = atoms_neighbor_atom_keys(gra)
+    val = _atom_valences(gra)
+    ring_atms = set(itertools.chain(*rings_atom_keys(gra)))
+    used = set(itertools.chain(*filterlst))
+    anchor = (
+        None if anchor_grps is None
+        else set(itertools.chain(*anchor_grps))
+    )
+    heavy_atms = {k for k, (symb, *_) in atms.items() if symb != "H"}
+
+    allowed = {
+        k for k, (symb, *_) in atms.items()
+        if symb == "C" and k not in ring_atms and k not in used}
+
+    grps = ()
+    for site in _carbon_chain_sites(gra, orders, allowed):
+        if set(site) & used:  # greedy: overlap with an accepted site
+            continue
+        # no radical on the chain atoms (all valences must be 4)
+        if any(val[k] != 4 for k in site):
+            continue
+        if anchor is not None:
+            is_anchored = any(
+                nbr in anchor
+                for end in (site[0], site[-1])
+                for nbr in neigh_dct[end]
+            )
+            is_whole = whole_species and set(site) == heavy_atms
+            if not (is_anchored or is_whole):
+                continue
+        grps += (site,)
+        used |= set(site)
+
+    return grps
+
+
+def vinylacetylene_groups(gra, filterlst=(), anchor_grps=None, whole_species=False):
+    """Vinylacetylene groups: C#C-C=C (C4)"""
+    return _chain_groups(gra, (3, 1, 2), filterlst, anchor_grps, whole_species)
+
+
+def butadiene_groups(gra, filterlst=(), anchor_grps=None, whole_species=False):
+    """Butadiene groups: C=C-C=C (C4)"""
+    return _chain_groups(gra, (2, 1, 2), filterlst, anchor_grps, whole_species)
+
+
+def propadiene_groups(gra, filterlst=(), anchor_grps=None, whole_species=False):
+    """Propadiene (allene) groups: C=C=C (C3)"""
+    return _chain_groups(gra, (2, 2), filterlst, anchor_grps, whole_species)
+
+
+def propyne_groups(gra, filterlst=(), anchor_grps=None, whole_species=False):
+    """Propyne groups: C#C-C (C3)"""
+    return _chain_groups(gra, (3, 1), filterlst, anchor_grps, whole_species)
+
+
+def propene_groups(gra, filterlst=(), anchor_grps=None, whole_species=False):
+    """Propene groups: C=C-C (C3)"""
+    return _chain_groups(gra, (2, 1), filterlst, anchor_grps, whole_species)
+
+
+def acetylene_groups(gra, filterlst=(), anchor_grps=None, whole_species=False):
+    """Acetylene groups: C#C (C2)"""
+    return _chain_groups(gra, (3,), filterlst, anchor_grps, whole_species)
+
+
+def ethylene_groups(gra, filterlst=(), anchor_grps=None, whole_species=False):
+    """Ethylene groups: C=C (C2)"""
+    return _chain_groups(gra, (2,), filterlst, anchor_grps, whole_species)
+
+
+def ethane_groups(gra, filterlst=(), anchor_grps=None, whole_species=False):
+    """Ethane groups: C-C (C2)"""
+    return _chain_groups(gra, (1,), filterlst, anchor_grps, whole_species)
+
+#End of chain finders
+
+# Finders for linear radicals
+def _oriented_chain_paths(gra, orders, allowed):
+    """All the simple carbon paths whose consecutive bond orders are
+    `orders`, in both directions (duplicates are kept), so that the position
+    of the radical along the path can be tested.
+    """
+    nbrs = {k: [] for k in allowed}
+    for bnd, (order, _) in gra[1].items():
+        i, j = tuple(bnd)
+        if i in allowed and j in allowed:
+            nbrs[i].append((j, order))
+            nbrs[j].append((i, order))
+
+    paths = []
+
+    def _walk(path):
+        if len(path) == len(orders) + 1:
+            paths.append(tuple(path))
+            return
+        for nxt, order in nbrs[path[-1]]:
+            if order == orders[len(path) - 1] and nxt not in path:
+                _walk(path + [nxt])
+
+    for start in nbrs:
+        _walk([start])
+
+    return sorted(paths)
+
+
+def _radical_chain_groups(
+    gra, alternatives, filterlst=(), anchor_grps=None, whole_species=False
+):
+    """Find the acyclic carbon chains of a radical.
+
+    :param gra: molecular graph (kekule, explicit)
+    :param alternatives: resonance forms, as ((bond orders, radical position), ...)
+    :param filterlst: groups whose atoms must be excluded
+    :param anchor_grps: groups (e.g. the aromatic rings) to which the chain
+        must be bonded through one of its two end carbons
+    :param whole_species: also accept a chain that contains all the heavy
+        atoms of the species
+    :rtype: tuple[tuple[int]]  carbons in the order of the matching form
+    """
+    atms = gra[0]
+    neigh_dct = atoms_neighbor_atom_keys(gra)
+    val = _atom_valences(gra)
+    ring_atms = set(itertools.chain(*rings_atom_keys(gra)))
+    used = set(itertools.chain(*filterlst))
+    anchor = (
+        None if anchor_grps is None
+        else set(itertools.chain(*anchor_grps))
+    )
+    heavy_atms = {k for k, (symb, *_) in atms.items() if symb != "H"}
+
+    allowed = {
+        k for k, (symb, *_) in atms.items()
+        if symb == "C" and k not in ring_atms and k not in used}
+
+    grps = ()
+    for orders, rad_pos in alternatives:
+        for site in _oriented_chain_paths(gra, orders, allowed):
+            if set(site) & used:
+                continue
+            # the radical (valence 3) sits at rad_pos, all the others are 4
+            if any(
+                val[k] != (3 if pos == rad_pos else 4)
+                for pos, k in enumerate(site)
+            ):
+                continue
+            if anchor is not None:
+                is_anchored = any(
+                    nbr in anchor
+                    for end in (site[0], site[-1])
+                    for nbr in neigh_dct[end]
+                )
+                is_whole = whole_species and set(site) == heavy_atms
+                if not (is_anchored or is_whole):
+                    continue
+            grps += (site,)
+            used |= set(site)
+
+    return grps
+    
+def ethyl_groups(gra, filterlst=(), anchor_grps=None, whole_species=False):
+    """Ethyl radical: C-C•"""
+    return _radical_chain_groups(
+        gra, (((1,), 1),), filterlst, anchor_grps, whole_species)
+
+def ethynyl_groups(gra, filterlst=(), anchor_grps=None, whole_species=False):
+    """Ethynyl radical: C#C•"""
+    return _radical_chain_groups(
+        gra, (((3,), 1),), filterlst, anchor_grps, whole_species)
+
+
+def vinyl_groups(gra, filterlst=(), anchor_grps=None, whole_species=False):
+    """Vinyl radical: C=C•"""
+    return _radical_chain_groups(
+        gra, (((2,), 1),), filterlst, anchor_grps, whole_species)
+
+
+def allyl_chain_groups(gra, filterlst=(), anchor_grps=None, whole_species=False):
+    """Allyl radical: C=C-C•  (resonance: •C-C=C is the same path read backwards)"""
+    return _radical_chain_groups(
+        gra, (((2, 1), 2),), filterlst, anchor_grps, whole_species)
+
+
+def propargyl_groups(gra, filterlst=(), anchor_grps=None, whole_species=False):
+    """Propargyl radical: C#C-C• ⇄ propadienyl C=C=C•"""
+    return _radical_chain_groups(
+        gra, (((3, 1), 2), ((2, 2), 2)), filterlst, anchor_grps, whole_species)
+
+
+def butadienyl_groups(gra, filterlst=(), anchor_grps=None, whole_species=False):
+    """Buta-1,3-dien-1-yl radical (n-C4H5): C•=C-C=C"""
+    return _radical_chain_groups(
+        gra, (((2, 1, 2), 0),), filterlst, anchor_grps, whole_species)
+
+
+def butenynyl_groups(gra, filterlst=(), anchor_grps=None, whole_species=False):
+    """n-C4H3 radicals: C#C-C=C• or C•#C-C=C"""
+    return _radical_chain_groups(
+        gra, (((3, 1, 2), 3), ((3, 1, 2), 0)), filterlst, anchor_grps, whole_species)
+
+def isobutadienyl_groups(gra, filterlst=(), anchor_grps=None, whole_species=False):
+    """Buta-1,3-dien-2-yl radical (i-C4H5): C=C-C•=C"""
+    return _radical_chain_groups(
+        gra, (((2, 1, 2), 2),), filterlst, anchor_grps, whole_species)
+
+def isobutenynyl_groups(gra, filterlst=(), anchor_grps=None, whole_species=False):
+    """i-C4H3 radical: C#C-C•=C ⇄ butatrienyl C•=C=C=C"""
+    return _radical_chain_groups(
+        gra, (((3, 1, 2), 2), ((2, 2, 2), 0)), filterlst, anchor_grps, whole_species)
+# End of finders for linear radicals 
+
 
 
 def alcohol_groups(gra, filterlst=()):
@@ -366,7 +790,7 @@ def alkoxy_OC_groups(gra, filterlst=()):
     return alkox_grps
 
 
-def peroxy_groups(gra):
+def peroxy_groups(gra,filterlst=()):
     """Determine the location of peroxy groups. The locations are
     specified as tuple-of-tuple of idxs indicating the C-O-O atoms
     of the group: (C-idx, O-idx, O-idx).
@@ -375,7 +799,7 @@ def peroxy_groups(gra):
     :type gra: molecular graph data structure
     :rtype: tuple(int)
     """
-
+    excl_atms = set(itertools.chain(*filterlst))
     coo_r_grps = tuple()
 
     rad_idxs = radical_atom_keys(gra)
@@ -383,7 +807,7 @@ def peroxy_groups(gra):
     coo_grps = two_bond_idxs(gra, symb1="C", cent="O", symb2="O")
     for coo_grp in coo_grps:
         c_idx, o1_idx, o2_idx = coo_grp
-        if o2_idx in rad_idxs:
+        if o2_idx in rad_idxs and c_idx not in excl_atms:
             coo_r_grps += ((c_idx, o1_idx, o2_idx),)
 
     return coo_r_grps
@@ -753,8 +1177,85 @@ def benzene_groups(gra):
             benz_grps = aro_grps
 
     return benz_grps
+    
+def benzyne_groups(gra, filterlst=()):
+    """Determine the location of benzyne groups: six-membered carbon rings
+    with one triple bond and two double bonds in alternation,
+    like this: C1#C2-C3=C4-C5=C6-C1
 
+    :param gra: molecular graph (kekule)
+    :type gra: molecular graph data structure
+    :param filterlst: groups whose atoms must be excluded
+    :rtype: tuple[tuple[int]]  (ring atoms, starting from the triple bond)
+    """
+    excl_atms = set(itertools.chain(*filterlst))
+    cc3_bnds = bonds_of_type(gra, symb1="C", symb2="C", mbond=3)
+    cc2_bnds = bonds_of_type(gra, symb1="C", symb2="C", mbond=2)
 
+    candidates = ring_by_size_and_hyb(
+        gra, hyb=2, ring_size=6, accept_notspX=2)
+
+    found = ()
+    for rng in candidates:
+        rset = set(rng)
+        if rset & excl_atms:
+            continue
+        trip = [b for b in cc3_bnds if set(b) <= rset]
+        doub = [b for b in cc2_bnds if set(b) <= rset]
+        if len(trip) != 1 or len(doub) != 2:
+            continue
+
+        # the two double bonds must not touch the triple bond atoms
+        # and must not share atoms with each other (alternation)
+        t_atms = set(trip[0])
+        d1, d2 = set(doub[0]), set(doub[1])
+        if (d1 | d2) & t_atms or d1 & d2:
+            continue
+
+        # order the ring starting from the triple bond
+        path = list(trip[0])
+        while len(path) < 6:
+            nxt = next(
+                k for k in rng
+                if k not in path
+                and frozenset({path[-1], k}) in gra[1])
+            path.append(nxt)
+        found += (tuple(path),)
+
+    return found
+    
+def styryl_groups(gra, filterlst=()):
+    """Determine the location of BETA ! styryl groups (beta): an aromatic ring
+    bonded to a carbon C1 that is double bonded to a radical carbon C2,
+    i.e. *-A1-C1=C2•
+
+    :param gra: molecular graph (kekule, explicit)
+    :type gra: molecular graph data structure
+    :param filterlst: groups whose atoms must be excluded
+    :rtype: tuple[tuple[int]]  (C1, C2) for each site
+    """
+    arom_atms = set(itertools.chain(*aromatic_groups(gra)))
+    excl_atms = set(itertools.chain(*filterlst))
+    rad_atms = radical_atom_keys_from_kekule(gra)
+    cc2_bnds = bonds_of_type(gra, symb1="C", symb2="C", mbond=2)
+
+    sites = []
+    # C1: carbon bonded to the ring and double bonded to another carbon
+    for (c1,) in aryl_vinyl_c_sites(gra, filterlst=filterlst):
+        for bnd in cc2_bnds:
+            if c1 not in bnd:
+                continue
+            (c2,) = set(bnd) - {c1}
+            if (
+                c2 in rad_atms
+                and c2 not in arom_atms
+                and c2 not in excl_atms
+            ):
+                sites.append((c1, c2))
+
+    return tuple(sorted(sites))
+    
+    
 def benzyl_groups(gra, filterlst=()):
     """Determine location of benzyl groups as keys of heavy atoms
     Args:
@@ -1142,6 +1643,205 @@ def fulvene_groups(gra):
 
     return flvl_grps
 
+def _peri_five_ring_sites(gra, rings, filterlst=(), closed_shell=True):
+    """
+    Five-membered carbon rings with three consecutive atoms in two
+    different aromatic rings (peri-fusion) and two non-aromatic atoms.
+
+    :param gra: molecular graph (kekule, explicit)
+    :param rings: candidate 5-rings, from ring_by_size_and_hyb
+    :param filterlst: groups whose atoms must be excluded
+    :rtype: list[tuple[tuple[int], int]]  (site, order of the bond between
+        the two non-aromatic atoms); the site is ordered along the ring:
+        (aromatic end, aromatic middle, aromatic end, non-arom, non-arom)
+    :param closed_shell: if True, reject rings that contain a radical atom
+        (in the kekule structure of gra)
+    ...
+    """
+    atms, bnds = gra[0], gra[1]
+    arom_rngs = aromatic_groups(gra)
+    arom_atms = set(itertools.chain(*arom_rngs))
+    excl_atms = set(itertools.chain(*filterlst))
+    rad_atms = (
+                set(radical_atom_keys(gra)) if closed_shell else set())
+
+    def _bonded(i, j):
+        return frozenset({i, j}) in bnds
+
+    sites = []
+    for rng in rings:
+        if set(rng) & (excl_atms | rad_atms) or any(
+            atms[k][0] != "C" for k in rng
+        ):
+            continue
+    sites = []
+    for rng in rings:
+        if set(rng) & excl_atms or any(atms[k][0] != "C" for k in rng):
+            continue
+        arom = [k for k in rng if k in arom_atms]
+        other = [k for k in rng if k not in arom_atms]
+        # 3 aromatic atoms + 2 adjacent non-aromatic atoms
+        if len(arom) != 3 or len(other) != 2 or not _bonded(*other):
+            continue
+        # the middle aromatic atom is bonded to the two others
+        mids = [
+            k for k in arom if all(_bonded(k, o) for o in arom if o != k)]
+        if len(mids) != 1:
+            continue
+        mid = mids[0]
+        e1, e2 = (k for k in arom if k != mid)
+        # each aromatic side lies in an aromatic ring, in two different ones
+        rings_a = [r for r in arom_rngs if mid in r and e1 in r]
+        rings_b = [r for r in arom_rngs if mid in r and e2 in r]
+        if not any(set(a) != set(b) for a in rings_a for b in rings_b):
+            continue
+        # order the non-aromatic atoms along the ring
+        n1 = next((o for o in other if _bonded(o, e1)), None)
+        if n1 is None:
+            continue
+        n2 = next(o for o in other if o != n1)
+        if not _bonded(n2, e2):
+            continue
+        order = bnds[frozenset({n1, n2})][0]
+        sites.append(((e1, mid, e2, n2, n1), order))
+
+    return sites
+
+
+def acenaphthylene_groups(gra, filterlst=()):
+    """Five-membered ring peri-fused to aromatics, with a C=C on the
+    non-aromatic side (all 5 atoms sp2): acenaphthylene-type.
+
+    :rtype: tuple[tuple[int]]  (5 ring atoms along the ring)
+    """
+    rings = ring_by_size_and_hyb(gra, hyb=2, ring_size=5, accept_notspX=0)
+    return tuple(
+        site for site, order in _peri_five_ring_sites(gra, rings, filterlst)
+        if order == 2
+    )
+
+
+def acenaphthene_groups(gra, filterlst=()):
+    """Five-membered ring peri-fused to aromatics, with a C-C on the
+    non-aromatic side (3 sp2 atoms): acenaphthene-type.
+
+    :rtype: tuple[tuple[int]]  (5 ring atoms along the ring)
+    """
+    rings = ring_by_size_and_hyb(gra, hyb=2, ring_size=5, accept_notspX=2)
+    return tuple(
+        site for site, order in _peri_five_ring_sites(gra, rings, filterlst)
+        if order == 1
+    )
+
+def _peri_five_rings(gra, filterlst=()):
+    """Five-membered carbon rings with three consecutive atoms in two
+    different six-membered sp2-like carbon rings (peri-fusion), found from
+    the connectivity only (independent of the kekule form).
+
+    A six-membered ring is sp2-like if it is all carbon and every atom has
+    at most 3 neighbours in the explicit graph.
+
+    :param gra: molecular graph (explicit)
+    :param filterlst: groups whose atoms must be excluded
+    :rtype: list[tuple[int]]  (aromatic end, aromatic middle, aromatic end,
+        bridge atom, bridge atom) ordered along the ring
+    """
+    atms, bnds = gra[0], gra[1]
+    neigh_dct = atoms_neighbor_atom_keys(gra)
+    excl_atms = set(itertools.chain(*filterlst))
+    all_rings = rings_atom_keys(gra)
+
+    c6_rings = [
+        frozenset(rng) for rng in all_rings
+        if len(rng) == 6
+        and all(atms[k][0] == "C" and len(neigh_dct[k]) <= 3 for k in rng)
+    ]
+    c6_atms = set().union(*c6_rings) if c6_rings else set()
+
+    def _bonded(i, j):
+        return frozenset({i, j}) in bnds
+
+    sites = []
+    for rng in all_rings:
+        if (
+            len(rng) != 5
+            or set(rng) & excl_atms
+            or any(atms[k][0] != "C" for k in rng)
+        ):
+            continue
+        arom = [k for k in rng if k in c6_atms]
+        other = [k for k in rng if k not in c6_atms]
+        if len(arom) != 3 or len(other) != 2 or not _bonded(*other):
+            continue
+        # the middle aromatic atom is bonded to the two others
+        mids = [
+            k for k in arom if all(_bonded(k, o) for o in arom if o != k)]
+        if len(mids) != 1:
+            continue
+        mid = mids[0]
+        e1, e2 = (k for k in arom if k != mid)
+        # each side lies in a six-membered ring, in two different ones
+        rings_a = [r for r in c6_rings if mid in r and e1 in r]
+        rings_b = [r for r in c6_rings if mid in r and e2 in r]
+        if not any(a != b for a in rings_a for b in rings_b):
+            continue
+        # order the bridge atoms along the ring
+        n1 = next((o for o in other if _bonded(o, e1)), None)
+        if n1 is None:
+            continue
+        n2 = next(o for o in other if o != n1)
+        if not _bonded(n2, e2):
+            continue
+        sites.append((e1, mid, e2, n2, n1))
+
+    return sites
+
+
+def acenaphthenyl_groups(gra, filterlst=()):
+    """Acenaphthenyl radical: peri-fused five-membered ring with a CH•
+    (3 neighbours, radical) next to a saturated bridge carbon (4 neighbours).
+    Resonance stabilised (benzylic).
+
+    :param gra: molecular graph (explicit)
+    :rtype: tuple[tuple[int]]  (5 ring atoms along the ring; the last two
+        are the bridge atoms)
+    """
+    neigh_dct = atoms_neighbor_atom_keys(gra)
+    rad_atms = set(radical_atom_keys(gra))
+
+    grps = ()
+    for site in _peri_five_rings(gra, filterlst):
+        bridge = site[3:]
+        if sorted(len(neigh_dct[k]) for k in bridge) != [3, 4]:
+            continue
+        (sp2_c,) = [k for k in bridge if len(neigh_dct[k]) == 3]
+        if sp2_c in rad_atms:
+            grps += (site,)
+
+    return grps
+
+
+def acenaphthylenyl_groups(gra, filterlst=()):
+    """Acenaphthylenyl radical: peri-fused five-membered ring with a
+    sigma radical on the C=C bridge (both bridge atoms have at most 3
+    neighbours, one of them is a radical). Not resonance stabilised.
+
+    :param gra: molecular graph (explicit)
+    :rtype: tuple[tuple[int]]  (5 ring atoms along the ring; the last two
+        are the bridge atoms)
+    """
+    neigh_dct = atoms_neighbor_atom_keys(gra)
+    rad_atms = set(radical_atom_keys(gra))
+
+    grps = ()
+    for site in _peri_five_rings(gra, filterlst):
+        bridge = site[3:]
+        if any(len(neigh_dct[k]) > 3 for k in bridge):
+            continue
+        if any(k in rad_atms for k in bridge):
+            grps += (site,)
+
+    return grps
 
 def phenoxy_groups(gra):
     """Determine location of phenoxy groups as keys of heavy atoms
@@ -1160,7 +1860,271 @@ def phenoxy_groups(gra):
 
     return phoxy_grps
 
+def phenylhydroperoxy_groups(gra, filterlst=()):
+    """Determine the location of aryl hydroperoxide groups: an aromatic
+    carbon bonded to O-O-H (no radical in the group). Each site is the ring
+    atoms, starting from the carbon bonded to the oxygen, followed by the
+    three atoms of the group:
+    (ring C (bonded to O), ring C, ..., ring C, O, O, H).
 
+    :param gra: molecular graph (explicit)
+    :type gra: molecular graph data structure
+    :param filterlst: groups whose atoms must be excluded
+    :rtype: tuple(tuple(int))
+    """
+    arom_rngs = aromatic_groups(gra)
+    excl_atms = set(itertools.chain(*filterlst))
+
+    # O1-O2-H chains: map (O1, O2) -> H
+    ooh_dct = {
+        (o1_idx, o2_idx): h_idx
+        for o1_idx, o2_idx, h_idx in two_bond_idxs(
+            gra, symb1="O", cent="O", symb2="H"
+        )
+    }
+
+    grps = ()
+    for c_idx, o1_idx, o2_idx in two_bond_idxs(
+        gra, symb1="C", cent="O", symb2="O"
+    ):
+        h_idx = ooh_dct.get((o1_idx, o2_idx))
+        if h_idx is None:
+            continue
+        for rng in arom_rngs:
+            if c_idx not in rng:
+                continue
+            # rotate the ring so that it starts at the carbon bonded to O
+            k = rng.index(c_idx)
+            rng_ordered = tuple(rng[k:] + rng[:k])
+            site = rng_ordered + (o1_idx, o2_idx, h_idx)
+            if not set(site) & excl_atms:
+                grps += (site,)
+            break  # one ring per site
+
+    return grps
+
+def benzyloxy_groups(gra, filterlst=()):
+    """Determine the location of benzyloxy groups: an aromatic ring bonded
+    to a carbon C1 that is bonded to a radical oxygen, i.e. *-A1-C1-O•.
+    Each site is the ring atoms, starting from the carbon bonded to C1,
+    followed by C1 and the radical oxygen:
+    (ring C (bonded to C1), ring C, ..., ring C, C1, O•).
+
+    :param gra: molecular graph (explicit)
+    :type gra: molecular graph data structure
+    :param filterlst: groups whose atoms must be excluded
+    :rtype: tuple(tuple(int))
+    """
+    arom_rngs = aromatic_groups(gra)
+    arom_atms = set(itertools.chain(*arom_rngs))
+    excl_atms = set(itertools.chain(*filterlst))
+    rad_idxs = radical_atom_keys(gra)
+    neigh_dct = atoms_neighbor_atom_keys(gra)
+    symb_dct = atom_symbols(gra)
+
+    grps = ()
+    for o_idx in sorted(rad_idxs):
+        if symb_dct[o_idx] != "O":
+            continue
+        for c1_idx in sorted(neigh_dct[o_idx]):
+            # C1: carbon outside the ring, bonded to the radical O
+            if symb_dct[c1_idx] != "C" or c1_idx in arom_atms:
+                continue
+            # only CH2: C1 has exactly the ring C, the O and two H 
+            if sorted(symb_dct[n] for n in neigh_dct[c1_idx]) != ["C", "H", "H", "O"]:
+                continue
+            # ring carbons bonded to C1
+            # ring carbons bonded to C1 (more than one if C1 has two aryls)
+            for c_ar in sorted(neigh_dct[c1_idx]):
+                if c_ar not in arom_atms:
+                    continue
+                for rng in arom_rngs:
+                    if c_ar not in rng:
+                        continue
+                    # rotate the ring so that it starts at the carbon bonded to C1
+                    k = rng.index(c_ar)
+                    site = tuple(rng[k:] + rng[:k]) + (c1_idx, o_idx)
+                    if not set(site) & excl_atms:
+                        grps += (site,)
+                    break  # one ring per ring carbon
+
+    return grps
+    
+def phenylperoxy_groups(gra, filterlst=()):
+    """Determine the location of arylperoxy groups: an aromatic ring whose
+    carbon is bonded to O-O•. Each site is the ring atoms, starting from
+    the carbon bonded to the oxygen, followed by the two oxygens:
+    (ring C (bonded to O), ring C, ..., ring C, O, O•).
+
+    :param gra: molecular graph
+    :type gra: molecular graph data structure
+    :param filterlst: groups whose atoms must be excluded
+    :rtype: tuple(tuple(int))
+    """
+    arom_rngs = aromatic_groups(gra)
+    excl_atms = set(itertools.chain(*filterlst))
+    rad_idxs = radical_atom_keys(gra)
+
+    grps = ()
+    for c_idx, o1_idx, o2_idx in two_bond_idxs(
+        gra, symb1="C", cent="O", symb2="O"
+    ):
+        if o2_idx not in rad_idxs:
+            continue
+        for rng in arom_rngs:
+            if c_idx not in rng:
+                continue
+            # rotate the ring so that it starts at the carbon bonded to O
+            k = rng.index(c_idx)
+            rng_ordered = tuple(rng[k:] + rng[:k])
+            site = rng_ordered + (o1_idx, o2_idx)
+            if not set(site) & excl_atms:
+                grps += (site,)
+            break  # one ring per site
+
+    return grps
+
+def benzylperoxy_groups(gra, filterlst=()):
+    """Determine the location of benzylperoxy groups: an aromatic ring bonded
+    to a carbon C1 that is bonded to O1-O2•, i.e. *-A1-C1-O1-O2•.
+    Each site is the ring atoms, starting from the carbon bonded to C1,
+    followed by C1, O1 and the radical oxygen O2:
+    (ring C (bonded to C1), ring C, ..., ring C, C1, O1, O2•).
+
+    :param gra: molecular graph (explicit)
+    :type gra: molecular graph data structure
+    :param filterlst: groups whose atoms must be excluded
+    :rtype: tuple(tuple(int))
+    """
+    arom_rngs = aromatic_groups(gra)
+    arom_atms = set(itertools.chain(*arom_rngs))
+    excl_atms = set(itertools.chain(*filterlst))
+    rad_idxs = radical_atom_keys(gra)
+    neigh_dct = atoms_neighbor_atom_keys(gra)
+    symb_dct = atom_symbols(gra)
+
+    grps = ()
+    for o2_idx in sorted(rad_idxs):
+        if symb_dct[o2_idx] != "O":
+            continue
+        # O1: oxygen bonded to the radical oxygen
+        for o1_idx in sorted(neigh_dct[o2_idx]):
+            if symb_dct[o1_idx] != "O":
+                continue
+            # C1: carbon outside the ring, bonded to O1
+            for c1_idx in sorted(neigh_dct[o1_idx]):
+                if symb_dct[c1_idx] != "C" or c1_idx in arom_atms:
+                    continue
+                # only CH2: C1 has exactly the ring C, O1 and two H
+                if sorted(symb_dct[n] for n in neigh_dct[c1_idx]) != ["C", "H", "H", "O"]:
+                    continue
+                # ring carbons bonded to C1
+                for c_ar in sorted(neigh_dct[c1_idx]):
+                    if c_ar not in arom_atms:
+                        continue
+                    for rng in arom_rngs:
+                        if c_ar not in rng:
+                            continue
+                        # rotate the ring so that it starts at the carbon bonded to C1
+                        k = rng.index(c_ar)
+                        site = tuple(rng[k:] + rng[:k]) + (c1_idx, o1_idx, o2_idx)
+                        if not set(site) & excl_atms:
+                            grps += (site,)
+                        break  # one ring per ring carbon
+
+    return grps
+    
+def _atom_valences(gra):
+    """Valence of each atom: sum of bond orders + implicit hydrogens."""
+    atms, bnds = gra[0], gra[1]
+    val = {k: (atms[k][1] or 0) for k in atms}
+    for bnd, (order, _) in bnds.items():
+        for k in bnd:
+            val[k] += order
+    return val
+
+
+def _naphthalene_cores(gra, filterlst=(), isolated=False):
+    """Find the 10-carbon naphthalene cores: two fused six-membered
+    all-carbon rings sharing one bond, where every core atom has exactly
+    one C=C double bond inside the core (kekule graph).
+
+    :param gra: molecular graph (kekule)
+    :param filterlst: groups whose atoms must be excluded
+    :param isolated: if True, reject cores fused to any other ring
+    :rtype: tuple[frozenset[int]]
+    """
+    atms, bnds = gra[0], gra[1]
+    excl_atms = set(itertools.chain(*filterlst))
+    all_rings = rings_atom_keys(gra)
+
+    dbl = {k: set() for k in atms}
+    for bnd, (order, _) in bnds.items():
+        if order == 2:
+            i, j = tuple(bnd)
+            dbl[i].add(j)
+            dbl[j].add(i)
+
+    c6_rings = [
+        frozenset(rng)
+        for rng in all_rings
+        if len(rng) == 6 and all(atms[k][0] == "C" for k in rng)
+    ]
+
+    cores = []
+    for rng_a, rng_b in itertools.combinations(c6_rings, 2):
+        core = rng_a | rng_b
+        # fused through exactly one bond: 2 shared atoms, 10 atoms in total
+        if len(rng_a & rng_b) != 2 or len(core) != 10:
+            continue
+        if core & excl_atms:
+            continue
+        # every core atom has exactly one double bond to another core atom
+        if any(len(dbl[k] & core) != 1 for k in core):
+            continue
+        # no other ring fused to the core
+        if isolated and any(
+            set(r) & core and not set(r) <= core for r in all_rings
+        ):
+            continue
+        if core not in cores:
+            cores.append(core)
+
+    return tuple(cores)
+
+
+def naphthalene_groups(gra, filterlst=(), isolated=False):
+    """Naphthalene groups: no radical on the ring atoms.
+
+    :rtype: tuple[tuple[int]]  (the 10 ring atoms, sorted)
+    """
+    val = _atom_valences(gra)
+    return tuple(sorted(
+        tuple(sorted(core))
+        for core in _naphthalene_cores(gra, filterlst, isolated)
+        if (all(val[k] == 4 for k in core) and not is_radical_species(gra))
+    ))
+
+
+def naphthyl_groups(gra, filterlst=(), isolated=False):
+    """Naphthyl groups: the radical (valence 3) is on one ring atom.
+
+    :rtype: tuple[tuple[int]]  (radical carbon first, then the other 9
+        ring atoms, sorted)
+    """
+    val = _atom_valences(gra)
+    grps = ()
+    for core in _naphthalene_cores(gra, filterlst, isolated):
+        rads = [k for k in core if val[k] == 3]
+        if len(rads) != 1 or any(val[k] != 4 for k in core - set(rads)):
+            continue
+        (rad,) = rads
+        grps += ((rad,) + tuple(sorted(core - {rad})),)
+
+    return tuple(sorted(grps))
+
+
+   
 def aromatic_groups(gra):
     """Determine location of aromatic groups as keys of heavy atoms
     Args:
@@ -1268,6 +2232,37 @@ def ring_substituents(gra):
 
 
 # # helper functions
+
+def _carbon_chain_sites(gra, orders, allowed):
+    """Find the simple carbon paths whose consecutive bond orders are
+    `orders`, using only the atoms in `allowed`.
+
+    :rtype: list[tuple[int]]  (atoms in the order of the pattern)
+    """
+    nbrs = {k: [] for k in allowed}
+    for bnd, (order, _) in gra[1].items():
+        i, j = tuple(bnd)
+        if i in allowed and j in allowed:
+            nbrs[i].append((j, order))
+            nbrs[j].append((i, order))
+
+    found = {}
+
+    def _walk(path):
+        if len(path) == len(orders) + 1:
+            key = frozenset(path)
+            # symmetric patterns are found in both directions: keep one
+            found[key] = min(found.get(key, tuple(path)), tuple(path))
+            return
+        for nxt, order in nbrs[path[-1]]:
+            if order == orders[len(path) - 1] and nxt not in path:
+                _walk(path + [nxt])
+
+    for start in nbrs:
+        _walk([start])
+
+    return sorted(found.values())
+
 def adjacent_grps(gra, grps1, grps2):
     """check if grp1 and grp2 are adjacent
     by detecting an atom in common
